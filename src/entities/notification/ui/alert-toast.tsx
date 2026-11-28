@@ -5,16 +5,18 @@ import { Button, Icon, IconButton } from '@/shared/ui';
 import { ALERT_TOASTER_ID } from './alert-toaster-id';
 
 export type AlertToastOptions = {
+  important?: boolean;
   onStart: () => void;
 };
 
 // To-do 알림 시각에 오른쪽 위에 띄우는 알림창. 버튼을 누를 때까지 남아 있다.
 // 정책상 집중 세션 중에는 띄우지 않는다(호출부에서 막는다).
-export function alertToast(message: string, { onStart }: AlertToastOptions) {
+// 필수 알림은 바로 읽히도록 alert, 나머지는 status로 알린다.
+export function alertToast(message: string, { important = false, onStart }: AlertToastOptions) {
   return sonnerToast.custom(
     (id) => (
       <div
-        role="status"
+        role={important ? 'alert' : 'status'}
         className="flex w-full flex-col gap-16 rounded-lg border border-border-subtle bg-bg-card p-20 font-sans shadow-popover"
       >
         <div className="flex items-start gap-12">
