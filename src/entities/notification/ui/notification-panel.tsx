@@ -22,7 +22,7 @@ export function NotificationPanelContent({
   children,
   ...props
 }: NotificationPanelContentProps) {
-  const empty = Children.count(children) === 0;
+  const empty = Children.toArray(children).length === 0;
   const titleId = useId();
 
   return (
