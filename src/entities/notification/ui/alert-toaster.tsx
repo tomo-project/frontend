@@ -10,7 +10,7 @@ export function AlertToaster() {
     <SonnerToaster
       id={ALERT_TOASTER_ID}
       position="top-right"
-      style={{ '--width': '380px' } as CSSProperties}
+      style={{ '--width': 'min(380px, calc(100vw - 32px))' } as CSSProperties}
       toastOptions={{ className: 'w-full' }}
     />
   );
