@@ -5,7 +5,7 @@ import { Todo } from '../model/todo';
 
 export type TodoRowProps = {
   todo: Todo;
-  onToggle?: (done: boolean) => void;
+  onToggle: (done: boolean) => void;
   onOpen?: () => void;
   className?: string;
 };

@@ -44,6 +44,8 @@ export function TodoItem({
 }: TodoItemProps) {
   const done = todo.status === 'DONE';
   const canFocus = !done && Boolean(onFocusStart);
+  const hasMenu = Boolean(onEdit) || canFocus || Boolean(onDelete);
+
   const titleClass = cn(
     'truncate text-left text-body text-text-primary',
     done && 'text-text-muted',
@@ -53,7 +55,7 @@ export function TodoItem({
     <div
       data-state={done ? 'done' : 'open'}
       className={cn(
-        'relative flex h-21.5 items-center gap-16 border-b border-border-subtle px-20 py-16',
+        'relative flex h-[86px] items-center gap-16 border-b border-border-subtle px-20 py-16',
         onOpen && 'hover:bg-bg-soft',
         className,
       )}
@@ -104,30 +106,38 @@ export function TodoItem({
       </div>
 
       {canFocus && (
-        <Button icon="play" onClick={onFocusStart}>
+        <Button icon="play" onClick={onFocusStart} className={ABOVE_ROW}>
           집중
         </Button>
       )}
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <IconButton icon="more" aria-label={`${todo.title} 더보기`} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <MenuItem icon="edit" onSelect={onEdit}>
-            수정하기
-          </MenuItem>
-          {canFocus && (
-            <MenuItem icon="play" onSelect={onFocusStart}>
-              이 할 일로 집중 시작
-            </MenuItem>
-          )}
-          <MenuSeparator />
-          <MenuItem tone="danger" icon="trash" onSelect={onDelete}>
-            삭제하기
-          </MenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {hasMenu && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <IconButton icon="more" aria-label={`${todo.title} 더보기`} className={ABOVE_ROW} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {onEdit && (
+              <MenuItem icon="edit" onSelect={onEdit}>
+                수정하기
+              </MenuItem>
+            )}
+            {canFocus && (
+              <MenuItem icon="play" onSelect={onFocusStart}>
+                이 할 일로 집중 시작
+              </MenuItem>
+            )}
+            {onDelete && (
+              <>
+                {(onEdit || canFocus) && <MenuSeparator />}
+                <MenuItem tone="danger" icon="trash" onSelect={onDelete}>
+                  삭제하기
+                </MenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   );
 }
