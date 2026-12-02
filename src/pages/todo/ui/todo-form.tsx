@@ -1,10 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { cn } from '@/shared/lib';
 import { Button, Input, Select, SelectItem } from '@/shared/ui';
 
 import { EMPTY_TODO_FORM, todoFormSchema, TodoFormValues } from '../model/todo-form';
+
+const NO_CATEGORY = 'NONE';
 
 const PRIORITY_OPTIONS = [
   { value: 'NONE', label: '없음' },
@@ -42,11 +45,20 @@ export function TodoForm({
     register,
     control,
     handleSubmit,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<TodoFormValues>({
     resolver: zodResolver(todoFormSchema),
     defaultValues,
   });
+
+  useEffect(() => {
+    const current = getValues('categoryId');
+    if (current && !categories.some((category) => String(category.id) === current)) {
+      setValue('categoryId', '', { shouldDirty: true });
+    }
+  }, [categories, getValues, setValue]);
 
   return (
     <form
@@ -73,8 +85,9 @@ export function TodoForm({
               placeholder="선택하거나 새로 만들기"
               helper="카테고리는 직접 만들어요 · 선택 안 해도 돼요"
               value={field.value}
-              onValueChange={field.onChange}
+              onValueChange={(value) => field.onChange(value === NO_CATEGORY ? '' : value)}
             >
+              {field.value && <SelectItem value={NO_CATEGORY}>선택 안 함</SelectItem>}
               {categories.map((category) => (
                 <SelectItem key={category.id} value={String(category.id)}>
                   {category.name}
@@ -108,6 +121,7 @@ export function TodoForm({
           label={<RequiredLabel>마감일</RequiredLabel>}
           placeholder="날짜 선택"
           trailingIcon="calendar"
+          aria-required
           className="[&_input::-webkit-calendar-picker-indicator]:hidden"
           onClick={(event) => event.currentTarget.showPicker?.()}
           status={errors.dueDate ? 'error' : 'default'}
@@ -120,6 +134,7 @@ export function TodoForm({
           label={<RequiredLabel>예상 소요 시간</RequiredLabel>}
           placeholder="25"
           trailingIcon="clock"
+          aria-required
           status={errors.estimatedMinutes ? 'error' : 'default'}
           helper={errors.estimatedMinutes?.message}
           {...register('estimatedMinutes')}

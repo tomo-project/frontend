@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
 
-import { toTodoFormValues } from '../model/todo-form';
+import { EMPTY_TODO_FORM, toTodoFormValues } from '../model/todo-form';
 import { TodoForm } from './todo-form';
 
 const categories = [
@@ -71,7 +71,8 @@ export const TitleError: Story = {
 // 제출 중: 응답이 올 때까지 등록 버튼 비활성화
 export const Submitting: Story = {
   args: {
-    onSubmit: fn(() => new Promise<void>(() => {})), // 끝나지 않는 요청
+    defaultValues: { ...EMPTY_TODO_FORM, dueDate: '2026-11-24', estimatedMinutes: '25' },
+    onSubmit: fn(() => new Promise<void>(() => {})),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -81,5 +82,40 @@ export const Submitting: Story = {
 
     await expect(args.onSubmit).toHaveBeenCalledOnce();
     await expect(canvas.getByRole('button', { name: '등록' })).toBeDisabled();
+  },
+};
+
+export const RequiredFieldsError: Story = {
+  args: {
+    defaultValues: { ...EMPTY_TODO_FORM, title: '디자인 컨셉 정리' },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: '등록' }));
+
+    await expect(await canvas.findByText('마감일을 선택해 주세요.')).toBeVisible();
+    await expect(canvas.getByText('예상 소요 시간을 입력해 주세요.')).toBeVisible();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+};
+
+export const ClearCategory: Story = {
+  args: Edit.args,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('combobox', { name: '카테고리' }));
+    await userEvent.click(await screen.findByRole('option', { name: '선택 안 함' }));
+
+    await expect(canvas.getByRole('combobox', { name: '카테고리' })).toHaveTextContent(
+      '선택하거나 새로 만들기',
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: '저장' }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ categoryId: '' }),
+      expect.anything(),
+    );
   },
 };

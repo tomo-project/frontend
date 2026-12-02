@@ -6,8 +6,11 @@ export const todoFormSchema = z.object({
   title: z.string().trim().min(1, '제목을 입력해 주세요.'),
   categoryId: z.string(),
   priority: z.enum(['NONE', 'HIGH', 'MEDIUM', 'LOW']),
-  dueDate: z.string(),
-  estimatedMinutes: z.string().regex(/^\d*$/, '분 단위 숫자로 입력해 주세요.'),
+  dueDate: z.string().min(1, '마감일을 선택해 주세요.'),
+  estimatedMinutes: z
+    .string()
+    .min(1, '예상 소요 시간을 입력해 주세요.')
+    .regex(/^[1-9]\d*$/, '분 단위 숫자로 입력해 주세요.'),
   alarmTime: z.string(),
 });
 
@@ -21,8 +24,6 @@ export const EMPTY_TODO_FORM: TodoFormValues = {
   estimatedMinutes: '',
   alarmTime: '',
 };
-
-const DEFAULT_ESTIMATED_MINUTES = 25;
 
 export function toTodoFormValues(todo: Todo): TodoFormValues {
   return {
@@ -39,7 +40,7 @@ export type TodoPayload = {
   title: string;
   categoryId: number | null;
   priority: TodoPriority | null;
-  dueDate: string | null;
+  dueDate: string;
   estimatedMinutes: number;
   alarmTime: string | null;
 };
@@ -49,10 +50,8 @@ export function toTodoPayload(values: TodoFormValues): TodoPayload {
     title: values.title,
     categoryId: values.categoryId ? Number(values.categoryId) : null,
     priority: values.priority === 'NONE' ? null : values.priority,
-    dueDate: values.dueDate || null,
-    estimatedMinutes: values.estimatedMinutes
-      ? Number(values.estimatedMinutes)
-      : DEFAULT_ESTIMATED_MINUTES,
+    dueDate: values.dueDate,
+    estimatedMinutes: Number(values.estimatedMinutes),
     alarmTime: values.alarmTime || null,
   };
 }
