@@ -28,6 +28,7 @@ export function CategoryRowEditor({
     register,
     handleSubmit,
     setFocus,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<CategoryNameValues>({
     resolver: zodResolver(schema),
@@ -43,7 +44,11 @@ export function CategoryRowEditor({
       onCancel();
       return;
     }
-    await onSave(name);
+    try {
+      await onSave(name);
+    } catch {
+      setError('name', { message: '이름을 바꾸지 못했어요. 다시 시도해 주세요.' });
+    }
   });
 
   return (

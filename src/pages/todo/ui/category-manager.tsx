@@ -27,6 +27,7 @@ export function CategoryManager({
   const inputId = useId();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   const names = useMemo(() => categories.map((category) => category.name), [categories]);
   const schema = useMemo(() => createCategoryNameSchema(names), [names]);
@@ -70,7 +71,13 @@ export function CategoryManager({
       </form>
 
       {categories.length > 0 && (
-        <ul aria-label="카테고리 목록">
+        <ul
+          aria-label="카테고리 목록"
+          className={cn(
+            'max-h-[168px] overflow-y-auto',
+            '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          )}
+        >
           {categories.map((category) => (
             <li key={category.id}>
               {editingId === category.id ? (
@@ -88,7 +95,10 @@ export function CategoryManager({
                   name={category.name}
                   todoCount={category.todoCount}
                   onEdit={() => setEditingId(category.id)}
-                  onDelete={() => setDeleting?.(category)}
+                  onDelete={() => {
+                    setDeleteFailed(false);
+                    setDeleting(category);
+                  }}
                 />
               )}
             </li>
@@ -99,11 +109,28 @@ export function CategoryManager({
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         title={`'${deleting?.name}' 카테고리를 삭제할까요?`}
-        description={`이 카테고리의 To-do ${deleting?.todoCount ?? 0}개는 지워지지 않고 '카테고리 없음'으로 옮겨져요.`}
+        description={
+          <>
+            이 카테고리의 To-do {deleting?.todoCount ?? 0}개는 지워지지 않고 '카테고리 없음'으로
+            옮겨져요.
+            {deleteFailed && (
+              <span role="alert" className="mt-8 block text-text-danger">
+                삭제하지 못했어요. 잠시 후 다시 시도해 주세요.
+              </span>
+            )}
+          </>
+        }
         cancelLabel="취소"
         confirmLabel="삭제하기"
         onConfirm={async () => {
-          if (deleting) await onDelete(deleting);
+          if (!deleting) return;
+          setDeleteFailed(false);
+          try {
+            await onDelete(deleting);
+          } catch (error) {
+            setDeleteFailed(true);
+            throw error;
+          }
         }}
       />
     </div>

@@ -26,7 +26,7 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (
-      <div className="h-[720px]">
+      <div className="h-[440px]">
         <Story />
       </div>
     ),
@@ -100,5 +100,35 @@ export const DoneButton: Story = {
     const dialog = await screen.findByRole('dialog', { name: '카테고리 관리' });
     await userEvent.click(within(dialog).getByRole('button', { name: '완료' }));
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
+  },
+};
+
+export const DeleteFailed: Story = {
+  args: { onDelete: fn(() => Promise.reject(new Error('network'))) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: '디자인 삭제' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: '삭제하기' }));
+
+    // 창은 열린 채로 실패 문구가 보이고, 다시 시도할 수 있다
+    await expect(await within(dialog).findByRole('alert')).toHaveTextContent('삭제하지 못했어요');
+    await expect(within(dialog).getByRole('button', { name: '삭제하기' })).toBeEnabled();
+  },
+};
+
+export const RenameFailed: Story = {
+  args: { onRename: fn(() => Promise.reject(new Error('network'))) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: '디자인 수정' }));
+    await userEvent.keyboard('UI 디자인{Enter}');
+
+    await expect(
+      await canvas.findByText('이름을 바꾸지 못했어요. 다시 시도해 주세요.'),
+    ).toBeVisible();
+    await expect(canvas.getByRole('textbox', { name: '디자인 새 이름' })).toHaveValue('UI 디자인');
   },
 };
