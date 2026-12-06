@@ -23,7 +23,8 @@ const PRIORITY_TONE: Record<TodoPriority, NonNullable<BadgeProps['tone']>> = {
 
 export type TodoItemProps = {
   todo: Todo;
-  onToggle?: (done: boolean) => void;
+  // 호출 즉시 status 바꿈
+  onToggle: (done: boolean) => void;
   onOpen?: () => void;
   onFocusStart?: () => void;
   onEdit?: () => void;
@@ -63,7 +64,7 @@ export function TodoItem({
       <Checkbox
         shape="circle"
         checked={done}
-        onCheckedChange={(checked) => onToggle?.(checked === true)}
+        onCheckedChange={(checked) => onToggle(checked === true)}
         aria-label={`${todo.title} 완료`}
         className={ABOVE_ROW}
       />

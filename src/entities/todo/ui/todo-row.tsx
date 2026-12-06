@@ -5,6 +5,7 @@ import { Todo } from '../model/todo';
 
 export type TodoRowProps = {
   todo: Todo;
+  // 호출 즉시 status 바꿈
   onToggle: (done: boolean) => void;
   onOpen?: () => void;
   className?: string;
@@ -29,7 +30,7 @@ export function TodoRow({ todo, onToggle, onOpen, className }: TodoRowProps) {
       <Checkbox
         shape="circle"
         checked={done}
-        onCheckedChange={(checked) => onToggle?.(checked === true)}
+        onCheckedChange={(checked) => onToggle(checked === true)}
         aria-label={`${todo.title} 완료`}
         className="relative z-10"
       />
