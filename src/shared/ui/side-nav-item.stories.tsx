@@ -67,3 +67,13 @@ export const WithoutIcon: Story = {
 export const LongLabel: Story = {
   args: { icon: undefined, label: '아주 긴 카테고리 이름이 들어가면 말줄임 처리돼요', count: 128 },
 };
+
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement, args }) => {
+    const item = within(canvasElement).getByRole('button', { name: /오늘/ });
+    await expect(item).toBeDisabled();
+    await userEvent.click(item);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};

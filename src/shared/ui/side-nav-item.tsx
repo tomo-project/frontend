@@ -29,6 +29,7 @@ export function SideNavItem({
         'text-label text-text-primary hover:bg-bg-soft',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
         'aria-[current=page]:bg-accent-tomato-soft aria-[current=page]:text-label-bold aria-[current=page]:text-accent-tomato',
+        'disabled:pointer-events-none disabled:text-text-disabled',
         className,
       )}
       {...props}
@@ -36,12 +37,12 @@ export function SideNavItem({
       {icon && (
         <Icon
           name={icon}
-          className="size-20 text-text-secondary group-aria-[current=page]:text-accent-tomato"
+          className="size-20 text-text-secondary group-disabled:text-text-disabled group-aria-[current=page]:text-accent-tomato"
         />
       )}
       <span className="min-w-0 flex-1 truncate text-left">{label}</span>
       {count !== undefined && (
-        <span className="shrink-0 text-label text-text-muted tabular-nums group-aria-[current=page]:text-accent-tomato">
+        <span className="shrink-0 text-label text-text-muted tabular-nums group-disabled:text-text-disabled group-aria-[current=page]:text-accent-tomato">
           {count}
         </span>
       )}
