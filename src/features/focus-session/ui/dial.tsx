@@ -39,9 +39,8 @@ export function Dial({ state, minutes, onMinutesChange }: DialProps) {
     const y = event.clientY - rect.top - rect.height / 2;
     const degree = ((Math.atan2(y, x) * 180) / Math.PI + 450) % 360;
     let next = Math.round(degree / 6) || 60;
-    // 12시를 넘겨도 1분과 60분 사이로 값이 튀지 않게 막는다.
-    if (minutes <= 15 && next >= 45) next = 1;
-    if (minutes >= 45 && next <= 15) next = 60;
+    // 30분 넘게 차이 나면 12시를 넘은 것이므로 가까운 끝에서 멈춘다.
+    if (Math.abs(next - minutes) > 30) next = minutes > 30 ? 60 : 1;
     if (next !== minutes) onMinutesChange?.(next);
   };
 
