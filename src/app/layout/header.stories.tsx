@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent } from 'storybook/test';
 
-import { NotificationItem } from '@/entities/notification';
+import { NotificationItem, useNotificationStore } from '@/entities/notification';
 
-import { Header } from './header';
+import { Header, type HeaderProps } from './header';
 
 const meta = {
   title: 'App/Layout/Header',
@@ -55,5 +55,68 @@ export const KeyboardMenus: Story = {
     await userEvent.keyboard('{Enter}');
     await userEvent.click(await screen.findByRole('menuitem', { name: '로그아웃' }));
     await expect(args.onLogout).toHaveBeenCalledOnce();
+  },
+};
+
+function HeaderWithStore(args: HeaderProps) {
+  const { notifications, markRead, markAllRead } = useNotificationStore();
+
+  return (
+    <Header
+      {...args}
+      hasUnread={notifications.some((item) => !item.read)}
+      notifications={notifications.map((item) => (
+        <NotificationItem
+          key={item.id}
+          type={item.type}
+          state={item.read ? 'read' : 'unread'}
+          message={item.message}
+          time={item.time}
+          onClick={() => markRead(item.id)}
+        />
+      ))}
+      onReadAll={markAllRead}
+    />
+  );
+}
+
+export const ReadNotifications: Story = {
+  beforeEach: () => {
+    useNotificationStore.setState({
+      notifications: [
+        {
+          id: '1',
+          type: 'todo',
+          message: '디자인 컨셉 정리 예정 시간이에요.',
+          time: '25분 전',
+          read: false,
+        },
+        {
+          id: '2',
+          type: 'system',
+          message: '11월 27일 02:00~04:00 서비스 점검이 있어요.',
+          time: '4시간 전',
+          read: false,
+        },
+      ],
+    });
+  },
+  render: (args) => <HeaderWithStore {...args} />,
+  play: async ({ canvas }) => {
+    const bell = canvas.getByRole('button', { name: '알림' });
+    await expect(bell.querySelector('span[aria-hidden]')).toBeInTheDocument();
+
+    await userEvent.click(bell);
+    const panel = await screen.findByRole('dialog');
+    await expect(screen.getAllByText('안 읽음')).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole('button', { name: /디자인 컨셉 정리/ }));
+    await expect(screen.getAllByText('안 읽음')).toHaveLength(1);
+    await expect(bell.querySelector('span[aria-hidden]')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '모두 읽음' }));
+    await expect(screen.queryByText('안 읽음')).not.toBeInTheDocument();
+    await expect(bell.querySelector('span[aria-hidden]')).not.toBeInTheDocument();
+    await expect(panel.getBoundingClientRect().width).toBe(400);
   },
 };
