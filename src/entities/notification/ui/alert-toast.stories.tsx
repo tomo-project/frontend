@@ -63,7 +63,6 @@ export const FocusSession: Story = {
         type: 'todo',
         message: '디자인 컨셉 정리 예정 시간이에요.',
         time: '지금',
-        read: false,
       },
       { focusing: true, onStart },
     );
@@ -73,7 +72,6 @@ export const FocusSession: Story = {
         type: 'system',
         message: '11월 27일 02:00~04:00 서비스 점검이 있어요.',
         time: '지금',
-        read: false,
         important: true,
       },
       { focusing: true, onStart },
@@ -82,6 +80,9 @@ export const FocusSession: Story = {
     await expect(await screen.findByRole('alert')).toHaveTextContent('서비스 점검');
     await expect(screen.queryByRole('status')).not.toBeInTheDocument();
     await expect(useNotificationStore.getState().notifications).toHaveLength(2);
+    await expect(useNotificationStore.getState().notifications.every((item) => !item.read)).toBe(
+      true,
+    );
   },
 };
 
