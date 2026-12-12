@@ -18,10 +18,11 @@ export type HeatmapProps = {
   className?: string;
 };
 
-// Figma Heatmap: 칸 18px, 간격 4px, 요일 열 22px + 8px, 월 줄 16px + 6px
-const CELL = 18;
-const STEP = 22;
-const GRID_X = 30;
+// 53주(1년)가 홈 카드 폭(Figma 히트맵 1082px)에 들어가도록 칸 16px, 간격 4px, 요일 열 22px + 4px.
+// 월 줄은 Figma대로 16px + 6px.
+const CELL = 16;
+const STEP = 20;
+const GRID_X = 26;
 const GRID_Y = 22;
 const WEEKDAY_LABELS: Record<number, string> = { 1: '월', 3: '수', 5: '금' };
 
@@ -151,7 +152,7 @@ export function Heatmap({ days, 'aria-label': ariaLabel, className }: HeatmapPro
                 </text>
               ))}
               {Object.entries(WEEKDAY_LABELS).map(([row, label]) => (
-                <text key={row} x={0} y={GRID_Y + Number(row) * STEP + 13}>
+                <text key={row} x={0} y={GRID_Y + Number(row) * STEP + 12}>
                   {label}
                 </text>
               ))}

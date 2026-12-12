@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '집중 잔디 한 칸. 레벨은 하루 순공시간 기준 0: 10분 미만, 1: 10~30분, 2: 30~60분, 3: 60~120분, 4: 120분 이상. 변환은 `entities/record`의 `getHeatmapLevel`을 쓴다. 14px 칸으로 범례 등에 쓰고, Heatmap 안의 18px 칸은 SVG로 그린다.',
+          '집중 잔디 한 칸. 레벨은 하루 순공시간 기준 0: 10분 미만, 1: 10~30분, 2: 30~60분, 3: 60~120분, 4: 120분 이상. 변환은 `entities/record`의 `getHeatmapLevel`을 쓴다. 14px 칸으로 범례 등에 쓰고, Heatmap 안의 16px 칸은 SVG로 그린다.',
       },
     },
   },

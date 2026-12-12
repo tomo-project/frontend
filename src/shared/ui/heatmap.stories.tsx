@@ -57,14 +57,15 @@ const meta = {
   component: Heatmap,
   args: {
     'aria-label': '최근 집중 잔디',
-    days: makeDays(new Date(2026, 10, 30), 48 * 7 - 6),
+    // 53주: 2025-12-14(일) ~ 2026-12-13(일)
+    days: makeDays(new Date(2026, 11, 13), 52 * 7 + 1),
   },
   argTypes: { days: { control: false } },
   parameters: {
     docs: {
       description: {
         component:
-          'GitHub 잔디처럼 1주 = 1열, 위에 월, 왼쪽에 요일(월·수·금). 칸에 마우스를 올리거나 포커스 후 방향키로 옮기면 날짜와 순공시간이 말풍선으로 보이고 스크린리더도 읽는다. 집중 잔디(058)는 2차 기능이라 지금은 모양만 쓴다.',
+          'GitHub 잔디처럼 최근 53주(1년)를 1주 = 1열로 보여 준다. 위에 월, 왼쪽에 요일(월·수·금). 칸에 마우스를 올리거나 포커스 후 방향키로 옮기면 날짜와 순공시간이 말풍선으로 보이고 스크린리더도 읽는다. 집중 잔디(058)는 2차 기능이라 지금은 모양만 쓴다.',
       },
     },
   },
@@ -77,7 +78,7 @@ export const Default: Story = {};
 
 export const Empty: Story = {
   args: {
-    days: makeDays(new Date(2026, 10, 30), 48 * 7 - 6).map((day) => ({ ...day, level: 0 })),
+    days: makeDays(new Date(2026, 11, 13), 52 * 7 + 1).map((day) => ({ ...day, level: 0 })),
   },
 };
 
@@ -121,7 +122,7 @@ export const StartsMidMonth: Story = {
     }));
     const months = labels.filter(({ label }) => label?.endsWith('월') && label.length > 1);
     await expect(months.map(({ label }) => label)).toEqual(['3월', '4월', '5월', '6월']);
-    // 4월 5일(일)은 4번째 열(인덱스 3) → x = 30 + 3 × 22
-    await expect(months[1].x).toBe(96);
+    // 4월 5일(일)은 4번째 열(인덱스 3) → x = 26 + 3 × 20
+    await expect(months[1].x).toBe(86);
   },
 };
