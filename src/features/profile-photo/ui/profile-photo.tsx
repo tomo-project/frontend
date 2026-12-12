@@ -22,6 +22,7 @@ export function ProfilePhoto({
   onRemove,
 }: ProfilePhotoProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const latestFile = useRef<File | null>(null);
   const [checkError, setCheckError] = useState<ImageErrorCode | null>(null);
   const errorCode = checkError ?? error;
 
@@ -30,7 +31,9 @@ export function ProfilePhoto({
     // 같은 파일을 다시 골라도 change가 발생하게 비운다.
     event.target.value = '';
     if (!file) return;
+    latestFile.current = file;
     const code = await validateImage(file);
+    if (latestFile.current !== file) return;
     setCheckError(code);
     if (!code) onSelect(file);
   };
