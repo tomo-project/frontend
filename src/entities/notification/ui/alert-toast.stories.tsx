@@ -3,9 +3,10 @@ import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { Button } from '@/shared/ui';
 
-import { notify, useNotificationStore } from '../model/notification-store';
+import { useNotificationStore } from '../model/notification-store';
 import { alertToast } from './alert-toast';
 import { AlertToaster } from './alert-toaster';
+import { notify } from './notify';
 
 const onStart = fn();
 

@@ -1,4 +1,4 @@
-export { notify, useNotificationStore } from './model/notification-store';
+export { useNotificationStore } from './model/notification-store';
 export type { AlertToastOptions } from './ui/alert-toast';
 export { alertToast } from './ui/alert-toast';
 export { AlertToaster } from './ui/alert-toaster';
@@ -10,3 +10,4 @@ export {
   NotificationPanelContent,
   NotificationPanelTrigger,
 } from './ui/notification-panel';
+export { notify } from './ui/notify';
