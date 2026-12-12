@@ -15,9 +15,21 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_SIDE = 4096;
 
+async function isAnimated(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const text = new TextDecoder('latin1').decode(bytes);
+  if (file.type === 'image/webp') return text.slice(12, 16) === 'VP8X' && (bytes[20] & 0x02) !== 0;
+  if (file.type === 'image/png') {
+    const actl = text.indexOf('acTL');
+    return actl !== -1 && actl < text.indexOf('IDAT');
+  }
+  return false;
+}
+
 export async function validateImage(file: File): Promise<ImageErrorCode | null> {
   if (!ALLOWED_TYPES.includes(file.type)) return 'UNSUPPORTED_IMAGE_FORMAT';
   if (file.size > MAX_BYTES) return 'IMAGE_FILE_TOO_LARGE';
+  if (await isAnimated(file)) return 'UNSUPPORTED_IMAGE_FORMAT';
 
   try {
     const bitmap = await createImageBitmap(file);
