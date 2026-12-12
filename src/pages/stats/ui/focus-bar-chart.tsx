@@ -138,7 +138,7 @@ export function FocusBarChart({
                     tabIndex={index === focusIndex ? 0 : -1}
                     onKeyDown={(event) => moveFocus(event, index)}
                     onFocus={() => setFocusIndex(index)}
-                    className="flex justify-center rounded-t-[6px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+                    className="flex justify-center rounded-t-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
                     style={{ width: barWidth }}
                   >
                     <ChartBar state={state} height={toHeight(datum.minutes)} className="w-full" />

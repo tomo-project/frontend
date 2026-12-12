@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/shared/lib';
 
-const chartBarVariants = cva('shrink-0 rounded-t-[6px]', {
+const chartBarVariants = cva('shrink-0 rounded-t-xs', {
   variants: {
     state: {
       default: 'bg-chart-bar',
