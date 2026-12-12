@@ -44,7 +44,7 @@ export function notify(
   useNotificationStore.setState((state) => ({
     notifications: [{ ...notification, read: false }, ...state.notifications],
   }));
-  if (!focusing || notification.important) {
+  if (!focusing || (notification.type === 'system' && notification.important)) {
     alertToast(notification.message, { important: notification.important, onStart });
   }
 }

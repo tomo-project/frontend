@@ -63,6 +63,7 @@ export const FocusSession: Story = {
         type: 'todo',
         message: '디자인 컨셉 정리 예정 시간이에요.',
         time: '지금',
+        important: true,
       },
       { focusing: true, onStart },
     );
