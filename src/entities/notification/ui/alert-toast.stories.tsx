@@ -3,8 +3,10 @@ import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { Button } from '@/shared/ui';
 
+import { useNotificationStore } from '../model/notification-store';
 import { alertToast } from './alert-toast';
 import { AlertToaster } from './alert-toaster';
+import { notify } from './notify';
 
 const onStart = fn();
 
@@ -43,5 +45,65 @@ export const StartsFocus: Story = {
     await userEvent.click(screen.getByRole('button', { name: '바로 집중 시작' }));
     await expect(onStart).toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+  },
+};
+
+export const FocusSession: Story = {
+  beforeEach: () => {
+    useNotificationStore.setState({ notifications: [] });
+  },
+  render: () => (
+    <div className="p-24">
+      <AlertToaster />
+    </div>
+  ),
+  play: async () => {
+    notify(
+      {
+        id: '1',
+        type: 'todo',
+        message: '디자인 컨셉 정리 예정 시간이에요.',
+        time: '지금',
+        important: true,
+      },
+      { focusing: true, onStart },
+    );
+    notify(
+      {
+        id: '2',
+        type: 'system',
+        message: '11월 27일 02:00~04:00 서비스 점검이 있어요.',
+        time: '지금',
+        important: true,
+      },
+      { focusing: true, onStart },
+    );
+
+    await expect(await screen.findByRole('alert')).toHaveTextContent('서비스 점검');
+    await expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    await expect(useNotificationStore.getState().notifications).toHaveLength(2);
+    await expect(useNotificationStore.getState().notifications.every((item) => !item.read)).toBe(
+      true,
+    );
+  },
+};
+
+export const Stacked: Story = {
+  render: () => (
+    <div className="p-24">
+      <AlertToaster />
+      <Button
+        onClick={() => {
+          alertToast('디자인 컨셉 정리 예정 시간이에요.', { onStart });
+          alertToast('홈 화면 구성 다듬기 예정 시간이에요.', { onStart });
+        }}
+      >
+        일정 알림 2개
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '일정 알림 2개' }));
+    await waitFor(() => expect(screen.getAllByRole('status')).toHaveLength(2));
   },
 };
