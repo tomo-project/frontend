@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 
 import { AgreementRow } from './agreement-row';
 import { Button } from './button';
+import { PolicyViewer } from './policy-viewer';
 
 const meta = {
   title: 'Components/AgreementRow',
@@ -48,6 +49,7 @@ const LABELS = [
 
 function Agreements({ onView }: { onView?: () => void }) {
   const [items, setItems] = useState([false, false, false]);
+  const [viewing, setViewing] = useState(false);
   const all = items.every(Boolean);
 
   return (
@@ -66,12 +68,22 @@ function Agreements({ onView }: { onView?: () => void }) {
           onCheckedChange={(checked) =>
             setItems(items.map((value, i) => (i === index ? checked : value)))
           }
-          onView={onView}
+          onView={() => {
+            onView?.();
+            setViewing(true);
+          }}
         />
       ))}
       <Button variant="primary" size="lg" disabled={!all}>
         가입하기
       </Button>
+      <PolicyViewer
+        open={viewing}
+        onOpenChange={setViewing}
+        title="만 14세 이상 이용 안내"
+        meta="서비스 정책 1.0.2 · 12절"
+        content={<p>TOMO는 만 14세 이상만 가입할 수 있어요.</p>}
+      />
     </div>
   );
 }
@@ -82,11 +94,17 @@ export const Required: Story = {
     const join = canvas.getByRole('button', { name: '가입하기' });
     await expect(join).toBeDisabled();
 
-    await userEvent.click(canvas.getByRole('button', { name: '(필수) 이용약관에 동의해요 보기' }));
+    await userEvent.click(canvas.getByRole('button', { name: '(필수) 만 14세 이상이에요 보기' }));
     await expect(args.onView).toHaveBeenCalledOnce();
     await expect(
-      canvas.getByRole('checkbox', { name: '(필수) 이용약관에 동의해요' }),
+      await screen.findByRole('dialog', { name: '만 14세 이상 이용 안내' }),
+    ).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: '확인' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(
+      canvas.getByRole('checkbox', { name: '(필수) 만 14세 이상이에요' }),
     ).not.toBeChecked();
+    await expect(join).toBeDisabled();
 
     await userEvent.click(canvas.getByRole('checkbox', { name: '모두 동의해요' }));
     await expect(join).toBeEnabled();
