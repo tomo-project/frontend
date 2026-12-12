@@ -110,3 +110,18 @@ export const NoDays: Story = {
     await expect(within(document.body).queryByRole('tooltip')).not.toBeInTheDocument();
   },
 };
+
+// 2026-03-18(수)부터 시작: 첫 열에 3월, 그 뒤로는 일요일이 그 달인 첫 열에 4·5·6월이 붙는다.
+export const StartsMidMonth: Story = {
+  args: { days: makeDays(new Date(2026, 5, 30), 105) },
+  play: async ({ canvasElement }) => {
+    const labels = [...canvasElement.querySelectorAll('svg text')].map((text) => ({
+      label: text.textContent,
+      x: Number(text.getAttribute('x')),
+    }));
+    const months = labels.filter(({ label }) => label?.endsWith('월') && label.length > 1);
+    await expect(months.map(({ label }) => label)).toEqual(['3월', '4월', '5월', '6월']);
+    // 4월 5일(일)은 4번째 열(인덱스 3) → x = 30 + 3 × 22
+    await expect(months[1].x).toBe(96);
+  },
+};

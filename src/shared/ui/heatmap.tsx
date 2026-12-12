@@ -67,12 +67,16 @@ export function Heatmap({ days, 'aria-label': ariaLabel, className }: HeatmapPro
     return { x: GRID_X + Math.floor(slot / 7) * STEP, y: GRID_Y + (slot % 7) * STEP };
   };
 
-  const months = days.flatMap((day, index) => {
-    const date = parseDate(day.date);
-    return date.getDate() === 1
-      ? [{ x: position(index).x, label: `${date.getMonth() + 1}월` }]
-      : [];
-  });
+  // 월 이름은 일요일이 그 달인 첫 열에 붙인다(Figma). 첫 열은 기간 시작일의 달을 쓰되,
+  // 바로 다음 열에서 새 달이 시작되면 글자가 겹치므로 생략한다.
+  const monthStarts: { column: number; month: number }[] = [];
+  for (let column = 0; column < weekCount; column++) {
+    const month = parseDate(days[Math.max(0, column * 7 - offset)].date).getMonth();
+    if (monthStarts.at(-1)?.month !== month) monthStarts.push({ column, month });
+  }
+  const months = monthStarts
+    .filter(({ column }, i) => !(column === 0 && monthStarts[i + 1]?.column === 1))
+    .map(({ column, month }) => ({ x: GRID_X + column * STEP, label: `${month + 1}월` }));
 
   const handleKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
     // 말풍선은 Esc로 닫을 수 있어야 한다(WCAG 1.4.13).
