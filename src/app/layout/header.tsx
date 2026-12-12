@@ -1,0 +1,80 @@
+import type { ReactNode } from 'react';
+
+import {
+  NotificationPanel,
+  NotificationPanelContent,
+  NotificationPanelTrigger,
+} from '@/entities/notification';
+import { Avatar, Icon, IconButton, Logo, NavItem } from '@/shared/ui';
+
+import { ProfileMenu, type ProfileMenuProps } from './profile-menu';
+
+export type HeaderMenu = { label: string; href: string; active: boolean };
+
+export type HeaderProps = Omit<ProfileMenuProps, 'trigger'> & {
+  homeHref: string;
+  menus: HeaderMenu[];
+  avatarSrc?: string | null;
+  hasUnread: boolean;
+  notifications: ReactNode;
+  onReadAll: () => void;
+  onViewAll: () => void;
+};
+
+export function Header({
+  homeHref,
+  menus,
+  avatarSrc,
+  hasUnread,
+  notifications,
+  onReadAll,
+  onViewAll,
+  ...profile
+}: HeaderProps) {
+  return (
+    <header className="h-64 border-b border-border-subtle bg-bg-page">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-8 focus:left-8 focus:z-50 focus:rounded-md focus:bg-bg-card focus:px-16 focus:py-8 focus:text-label-bold"
+      >
+        본문 바로가기
+      </a>
+      <div className="mx-auto flex h-full max-w-content items-center gap-48">
+        <a href={homeHref} aria-label="홈" className="shrink-0">
+          <Logo />
+        </a>
+        <nav aria-label="주 메뉴" className="flex flex-1 gap-4">
+          {menus.map((menu) => (
+            <NavItem key={menu.href} href={menu.href} active={menu.active}>
+              {menu.label}
+            </NavItem>
+          ))}
+        </nav>
+        <div className="flex items-center gap-12">
+          <NotificationPanel>
+            <NotificationPanelTrigger asChild>
+              <IconButton icon="bell" dot={hasUnread} aria-label="알림" />
+            </NotificationPanelTrigger>
+            <NotificationPanelContent onReadAll={onReadAll} onViewAll={onViewAll}>
+              {notifications}
+            </NotificationPanelContent>
+          </NotificationPanel>
+          <span aria-hidden className="h-20 w-px bg-border-subtle" />
+          <ProfileMenu
+            {...profile}
+            trigger={
+              <button
+                type="button"
+                className="flex cursor-pointer items-center gap-8 rounded-full py-4 pr-8 pl-4 hover:bg-bg-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              >
+                <Avatar size="sm" name={profile.nickname} src={avatarSrc} />
+                <span className="text-label-bold text-text-primary">{profile.nickname}</span>
+                <Icon name="chevron-down" className="size-16 text-text-secondary" />
+              </button>
+            }
+          />
+        </div>
+      </div>
+    </header>
+  );
+}
