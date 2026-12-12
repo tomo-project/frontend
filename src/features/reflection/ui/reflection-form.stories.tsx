@@ -49,7 +49,11 @@ export const Edit: Story = {
   },
   play: async ({ canvas, args }) => {
     await expect(canvas.getByRole('radio', { name: '4' })).toBeChecked();
+    await userEvent.click(canvas.getByRole('button', { name: '기타' }));
     await userEvent.click(canvas.getByRole('button', { name: '저장' }));
-    await expect(args.onSubmit).toHaveBeenCalled();
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ distractions: ['주변 소음'], otherDistraction: '' }),
+      expect.anything(),
+    );
   },
 };
