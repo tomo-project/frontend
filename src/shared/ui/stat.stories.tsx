@@ -49,6 +49,31 @@ export const WithProgress: Story = {
   },
 };
 
+export const ProgressOutOfRange: Story = {
+  args: { label: '목표 달성률', value: '140%', progress: 140, caption: undefined },
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole('progressbar', { name: '목표 달성률' });
+    await expect(bar).toHaveAttribute('aria-valuenow', '100');
+  },
+};
+
+export const NodeLabel: Story = {
+  args: {
+    label: (
+      <>
+        목표 <strong>달성률</strong>
+      </>
+    ),
+    value: '50%',
+    progress: 50,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole('progressbar', { name: '목표 달성률' }),
+    ).toBeInTheDocument();
+  },
+};
+
 export const NoValue: Story = {
   args: { label: '오늘 집중 시간', value: null, caption: undefined },
   play: async ({ canvasElement }) => {

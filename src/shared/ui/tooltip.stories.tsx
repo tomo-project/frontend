@@ -34,10 +34,12 @@ export const Default: Story = {};
 
 export const OpenOnFocus: Story = {
   play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    await expect(body.queryByRole('tooltip')).not.toBeInTheDocument();
     await userEvent.tab();
     await expect(within(canvasElement).getByRole('button', { name: '화요일' })).toHaveFocus();
     await expect(
-      await within(document.body).findByRole('tooltip', { name: '화요일 · 1시간 15분' }),
+      await body.findByRole('tooltip', { name: '화요일 · 1시간 15분' }),
     ).toBeInTheDocument();
   },
 };
