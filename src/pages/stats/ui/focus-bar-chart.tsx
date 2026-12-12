@@ -48,9 +48,14 @@ export function FocusBarChart({
     0,
   );
   const [focusIndex, setFocusIndex] = useState(initialFocus);
+  const [prevData, setPrevData] = useState(data);
 
-  // 기간이 바뀌어 막대 수가 줄면 처음 자리로 돌린다.
-  const tabIndexAt = focusIndex < data.length ? focusIndex : initialFocus;
+  // 기간이 바뀌면 이전 배열 위치 대신 오늘·지금 막대(없으면 첫 막대)부터 다시 시작한다.
+  if (prevData !== data) {
+    setPrevData(data);
+    setFocusIndex(initialFocus);
+  }
+
   const maxMinutes = Math.max(0, ...data.map((datum) => datum.minutes));
 
   if (maxMinutes === 0) {
@@ -130,7 +135,7 @@ export function FocusBarChart({
                     }}
                     role="img"
                     aria-label={`${datum.label} ${value}`}
-                    tabIndex={index === tabIndexAt ? 0 : -1}
+                    tabIndex={index === focusIndex ? 0 : -1}
                     onKeyDown={(event) => moveFocus(event, index)}
                     onFocus={() => setFocusIndex(index)}
                     className="flex justify-center rounded-t-[6px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"

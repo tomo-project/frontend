@@ -94,5 +94,19 @@ export const Keyboard: Story = {
     await expect(canvas.getByText(previous.label, { selector: 'p' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await expect(canvas.queryByText(previous.label, { selector: 'p' })).not.toBeInTheDocument();
+    // 말풍선을 닫아도 위치는 그대로라 다음 방향키는 닫기 전 칸에서 이어진다.
+    await userEvent.keyboard('{ArrowUp}');
+    const beforePrevious = args.days[args.days.length - 3];
+    await expect(canvas.getByText(beforePrevious.label, { selector: 'p' })).toBeInTheDocument();
+  },
+};
+
+export const NoDays: Story = {
+  args: { days: [] },
+  play: async ({ canvasElement }) => {
+    await userEvent.tab();
+    await expect(within(canvasElement).getByRole('group')).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(within(document.body).queryByRole('tooltip')).not.toBeInTheDocument();
   },
 };
