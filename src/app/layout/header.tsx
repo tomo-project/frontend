@@ -55,7 +55,11 @@ export function Header({
             <NotificationPanelTrigger asChild>
               <IconButton icon="bell" dot={hasUnread} aria-label="알림" />
             </NotificationPanelTrigger>
-            <NotificationPanelContent onReadAll={onReadAll} onViewAll={onViewAll}>
+            <NotificationPanelContent
+              className="w-[400px]"
+              onReadAll={onReadAll}
+              onViewAll={onViewAll}
+            >
               {notifications}
             </NotificationPanelContent>
           </NotificationPanel>
