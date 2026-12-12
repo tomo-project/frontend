@@ -7,6 +7,7 @@ import { RootLayout } from './layout/root-layout';
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    errorElement: <ErrorPage />,
     children: [
       {
         errorElement: <ErrorPage />,
