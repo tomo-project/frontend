@@ -1,0 +1,188 @@
+import { type KeyboardEvent, useId, useState } from 'react';
+
+import { cn } from '../lib/cn';
+import { HeatmapCell, type HeatmapLevel } from './heatmap-cell';
+import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
+
+export type HeatmapDay = {
+  // 로컬 날짜 YYYY-MM-DD. 하루도 빠짐없이 오름차순으로 넘긴다.
+  date: string;
+  level: HeatmapLevel;
+  // 말풍선과 스크린리더가 읽는 글자(예: "11월 24일 (화) · 1시간 15분")
+  label: string;
+};
+
+export type HeatmapProps = {
+  days: HeatmapDay[];
+  'aria-label': string;
+  className?: string;
+};
+
+// Figma Heatmap: 칸 18px, 간격 4px, 요일 열 22px + 8px, 월 줄 16px + 6px
+const CELL = 18;
+const STEP = 22;
+const GRID_X = 30;
+const GRID_Y = 22;
+const WEEKDAY_LABELS: Record<number, string> = { 1: '월', 3: '수', 5: '금' };
+
+const LEVEL_FILL: Record<HeatmapLevel, string> = {
+  0: 'fill-heatmap-0',
+  1: 'fill-heatmap-1',
+  2: 'fill-heatmap-2',
+  3: 'fill-heatmap-3',
+  4: 'fill-heatmap-4',
+};
+
+const LEVELS: HeatmapLevel[] = [0, 1, 2, 3, 4];
+
+function parseDate(date: string) {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+// 칸이 300개를 넘어서 하나의 SVG로 그리고, 키보드는 방향키로 칸을 옮긴다.
+export function Heatmap({ days, 'aria-label': ariaLabel, className }: HeatmapProps) {
+  const [active, setActive] = useState<number | null>(null);
+  const [focused, setFocused] = useState(false);
+  const liveId = useId();
+
+  const offset = days.length > 0 ? parseDate(days[0].date).getDay() : 0;
+  const weekCount = Math.ceil((offset + days.length) / 7);
+  const width = GRID_X + weekCount * STEP - (STEP - CELL);
+  const height = GRID_Y + 7 * STEP - (STEP - CELL);
+
+  const position = (index: number) => {
+    const slot = index + offset;
+    return { x: GRID_X + Math.floor(slot / 7) * STEP, y: GRID_Y + (slot % 7) * STEP };
+  };
+
+  const months = days.flatMap((day, index) => {
+    const date = parseDate(day.date);
+    return date.getDate() === 1
+      ? [{ x: position(index).x, label: `${date.getMonth() + 1}월` }]
+      : [];
+  });
+
+  const handleKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
+    // 말풍선은 Esc로 닫을 수 있어야 한다(WCAG 1.4.13).
+    if (event.key === 'Escape') {
+      setActive(null);
+      return;
+    }
+    const moves: Record<string, number> = {
+      ArrowUp: -1,
+      ArrowDown: 1,
+      ArrowLeft: -7,
+      ArrowRight: 7,
+    };
+    const move = moves[event.key];
+    if (move === undefined) return;
+    event.preventDefault();
+    setActive((current) => {
+      const next = (current ?? days.length - 1) + move;
+      return next >= 0 && next < days.length ? next : current;
+    });
+  };
+
+  const activeDay = active === null ? null : days[active];
+  const activePosition = active === null ? null : position(active);
+
+  return (
+    <div className={cn('flex w-fit flex-col gap-8', className)}>
+      <div className="relative">
+        <svg
+          width={width}
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          role="group"
+          aria-label={`${ariaLabel}. 방향키로 날짜를 옮겨 볼 수 있어요.`}
+          aria-describedby={liveId}
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          onFocus={() => {
+            setFocused(true);
+            setActive((current) => current ?? days.length - 1);
+          }}
+          onBlur={() => {
+            setFocused(false);
+            setActive(null);
+          }}
+          onMouseLeave={() => {
+            if (!focused) setActive(null);
+          }}
+          className="block rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border-focus"
+        >
+          <g className="fill-text-muted text-caption" aria-hidden>
+            {months.map((month) => (
+              <text key={month.x} x={month.x} y={12}>
+                {month.label}
+              </text>
+            ))}
+            {Object.entries(WEEKDAY_LABELS).map(([row, label]) => (
+              <text key={row} x={0} y={GRID_Y + Number(row) * STEP + 13}>
+                {label}
+              </text>
+            ))}
+          </g>
+          <g aria-hidden>
+            {days.map((day, index) => {
+              const { x, y } = position(index);
+              return (
+                <rect
+                  key={day.date}
+                  x={x}
+                  y={y}
+                  width={CELL}
+                  height={CELL}
+                  rx={3}
+                  className={LEVEL_FILL[day.level]}
+                  onMouseEnter={() => setActive(index)}
+                />
+              );
+            })}
+            {activePosition && focused && (
+              <rect
+                x={activePosition.x - 2}
+                y={activePosition.y - 2}
+                width={CELL + 4}
+                height={CELL + 4}
+                rx={4}
+                className="fill-none stroke-border-focus stroke-2"
+              />
+            )}
+          </g>
+        </svg>
+
+        {activeDay && activePosition && (
+          <Tooltip open>
+            <TooltipTrigger asChild>
+              <span
+                aria-hidden
+                tabIndex={-1}
+                className="pointer-events-none absolute"
+                style={{
+                  left: activePosition.x,
+                  top: activePosition.y,
+                  width: CELL,
+                  height: CELL,
+                }}
+              />
+            </TooltipTrigger>
+            <TooltipContent updatePositionStrategy="always">{activeDay.label}</TooltipContent>
+          </Tooltip>
+        )}
+        <p id={liveId} aria-live="polite" className="sr-only">
+          {focused && activeDay ? activeDay.label : ''}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-end gap-4 text-caption text-text-muted" aria-hidden>
+        <span className="mr-4">적음</span>
+        {LEVELS.map((level) => (
+          <HeatmapCell key={level} level={level} />
+        ))}
+        <span className="ml-4">많음</span>
+      </div>
+    </div>
+  );
+}
